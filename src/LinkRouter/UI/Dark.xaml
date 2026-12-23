@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Accent" Color="#EDEDED" />
+  <SolidColorBrush x:Key="OnAccent" Color="#161616" />
+  <SolidColorBrush x:Key="AccentSoft" Color="#2D2D2D" />
+  <SolidColorBrush x:Key="AccentRing" Color="#33FFFFFF" />
+  <SolidColorBrush x:Key="WindowBackground" Color="#191919" />
+  <SolidColorBrush x:Key="SidebarBackground" Color="#1E1E1E" />
+  <SolidColorBrush x:Key="CardBackground" Color="#222222" />
+  <SolidColorBrush x:Key="Hairline" Color="#2F2F2F" />
+  <SolidColorBrush x:Key="ControlBorder" Color="#3C3C3C" />
+  <SolidColorBrush x:Key="PrimaryText" Color="#EDEDED" />
+  <SolidColorBrush x:Key="SecondaryText" Color="#8F8F8F" />
+  <SolidColorBrush x:Key="Hover" Color="#262626" />
+  <SolidColorBrush x:Key="Shade" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SwitchTrack" Color="#3C3C3C" />
+  <SolidColorBrush x:Key="KnobOff" Color="#BDBDBD" />
+  <SolidColorBrush x:Key="KnobOn" Color="#161616" />
+  <SolidColorBrush x:Key="ScrollThumb" Color="#50FFFFFF" />
+  <SolidColorBrush x:Key="Danger" Color="#FF6369" />
+  <SolidColorBrush x:Key="Success" Color="#3DD68C" />
+</ResourceDictionary>

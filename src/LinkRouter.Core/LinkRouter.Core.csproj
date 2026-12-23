@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LinkRouter</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LinkRouter.Infrastructure" />
+    <InternalsVisibleTo Include="LinkRouter" />
+    <InternalsVisibleTo Include="LinkRouter.Tests" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,79 @@
+name: Release
+
+# Releases the version in Directory.Build.props once: a merge to main that bumps it publishes the release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Check version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          $tag = "v$version"
+          "TAG=$tag" >> $env:GITHUB_ENV
+          gh release view $tag *> $null
+          $released = $LASTEXITCODE -eq 0
+          "released=$($released.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($released) { "$tag is already released; nothing to do." } else { "Releasing $tag." }
+          exit 0
+
+      - name: Set up .NET
+        if: steps.version.outputs.released == 'false'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        if: steps.version.outputs.released == 'false'
+        run: dotnet test --solution LinkRouter.slnx -c Release
+
+      - name: Publish
+        if: steps.version.outputs.released == 'false'
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          dotnet publish src/LinkRouter -c Release -o publish "-p:Version=$version"
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath "artifacts/LinkRouter-$env:TAG-win-x64.zip"
+
+      - name: Build installer
+        if: steps.version.outputs.released == 'false'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $version = $env:TAG.TrimStart('v')
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\LinkRouter.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build MSI
+        if: steps.version.outputs.released == 'false'
+        shell: pwsh
+        run: |
+          dotnet build installer/msi -c Release "-p:Version=$($env:TAG.TrimStart('v'))"
+
+      - name: Create GitHub release
+        if: steps.version.outputs.released == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:TAG --target $env:GITHUB_SHA `
+            "artifacts/LinkRouter-$env:TAG-setup.exe" `
+            "artifacts/LinkRouter-$env:TAG-x64.msi" `
+            "artifacts/LinkRouter-$env:TAG-win-x64.zip" `
+            --generate-notes

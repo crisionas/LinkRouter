@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LinkRouter.Core/LinkRouter.Core.csproj" />
+    <Project Path="src/LinkRouter.Infrastructure/LinkRouter.Infrastructure.csproj" />
+    <Project Path="src/LinkRouter/LinkRouter.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LinkRouter.Tests/LinkRouter.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore LinkRouter.slnx
+
+      - name: Build
+        run: dotnet build LinkRouter.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test --solution LinkRouter.slnx --no-build -c Release
+
+      - name: Publish
+        run: dotnet publish src/LinkRouter -c Release -o publish
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.0.0 installer\LinkRouter.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build MSI
+        run: dotnet build installer/msi -c Release -p:Version=0.0.0
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: LinkRouter-setup
+          path: |
+            artifacts/*.exe
+            artifacts/*.msi

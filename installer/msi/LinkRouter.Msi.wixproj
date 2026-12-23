@@ -1,0 +1,17 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- Build after `dotnet publish src/LinkRouter -c Release -o publish`:
+       dotnet build installer/msi -c Release -p:Version=0.1.0 -->
+  <PropertyGroup>
+    <OutputName>LinkRouter-v$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\</OutputPath>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\publish</PublishDir>
+    <DefineConstants>Version=$(Version);PublishDir=$(PublishDir)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Netfx.wixext" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,61 @@
+<!-- Installs for the current user, without admin rights: with ALLUSERS=2 and MSIINSTALLPERUSER=1 Windows maps
+     Program Files to %LOCALAPPDATA%\Programs. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+
+  <!-- Never change the UpgradeCode: Windows uses it to replace older versions. -->
+  <Package Name="LinkRouter"
+           Manufacturer="crisionas"
+           Version="$(var.Version)"
+           UpgradeCode="{87B0295F-34C5-4093-8C0C-DC29CB3B707D}"
+           Scope="perUserOrMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of LinkRouter is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="LinkRouter.ico" SourceFile="..\..\src\LinkRouter\Assets\LinkRouter.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LinkRouter.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/crisionas/LinkRouter" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <netfx:DotNetCompatibilityCheck Property="DESKTOPRUNTIME"
+                                    RuntimeType="desktop"
+                                    Platform="x64"
+                                    Version="10.0.0"
+                                    RollForward="latestMinor" />
+    <Launch Condition="Installed OR DESKTOPRUNTIME = &quot;0&quot;"
+            Message="LinkRouter needs the .NET 10 Desktop Runtime (x64). Install it from https://dotnet.microsoft.com/download/dotnet/10.0, or use LinkRouter-setup.exe, which installs it for you." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LinkRouter" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="LinkRouterExe">
+        <File Id="LinkRouterExe" Source="$(var.PublishDir)\LinkRouter.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="LinkRouter"
+                    Description="Choose which browser opens each link" WorkingDirectory="INSTALLFOLDER"
+                    Advertise="yes" Icon="LinkRouter.ico" />
+        </File>
+      </Component>
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\LinkRouter.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <CustomAction Id="Register" FileRef="LinkRouterExe" ExeCommand="--register" Execute="deferred"
+                  Impersonate="yes" Return="ignore" />
+    <CustomAction Id="Unregister" FileRef="LinkRouterExe" ExeCommand="--unregister" Execute="deferred"
+                  Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="Register" After="InstallFiles" Condition="NOT REMOVE" />
+      <Custom Action="Unregister" Before="RemoveFiles"
+              Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+  </Package>
+</Wix>

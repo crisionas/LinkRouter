@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in LinkRouter does not work as described
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Troubleshooting](https://github.com/crisionas/LinkRouter/blob/main/docs/troubleshooting.md) first.
+        Issues are public: replace company names, private links and tokens with made-up ones, such as `acme.example.com`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what LinkRouter did instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LinkRouter version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and the app you clicked in
+      placeholder: "Edge, link clicked in Teams"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of `%APPDATA%\LinkRouter\linkrouter.log`, if it exists. It can contain links you clicked.
+      render: text
